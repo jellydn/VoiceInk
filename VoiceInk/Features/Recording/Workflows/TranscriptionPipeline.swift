@@ -121,7 +121,7 @@ class TranscriptionPipeline {
                 )
             }
             let vocabulary = vocabularyPreparation.finish()
-            text = TranscriptionOutputFilter.filter(text)
+            text = TranscriptionOutputFilter.filter(text, language: transcriptionConfiguration.language)
             let transcriptionDuration = Date().timeIntervalSince(transcriptionStart)
 
             if shouldCancel() {
@@ -198,18 +198,30 @@ class TranscriptionPipeline {
 
                     onStateChange(.enhancing)
                     let textForAI = text
-                    if shouldRespondInRecorder {
-                        await assistant.startResponse(textForAI, resolvedEnhancementConfiguration)
-                    }
-
                     do {
                         defer { cancelContextCapture() }
-                        // Context is optional: never hold enhancement for unfinished capture.
-                        let contextSnapshot = recordingContextSnapshot()
                         if Task.isCancelled || shouldCancel() {
                             await finishCanceledTranscription()
                             return
                         }
+                        let selectedText = await SelectedTextService.fetchSelectedText(
+                            isEnabled: resolvedEnhancementConfiguration.useSelectedTextContext
+                        )
+                        if Task.isCancelled || shouldCancel() {
+                            await finishCanceledTranscription()
+                            return
+                        }
+                        if shouldRespondInRecorder {
+                            await assistant.startResponse(textForAI, resolvedEnhancementConfiguration)
+                        }
+                        if Task.isCancelled || shouldCancel() {
+                            await finishCanceledTranscription()
+                            return
+                        }
+                        // Pick up OCR that finished during selection capture or response setup,
+                        // without waiting for it. Clipboard text remains the recording-start snapshot.
+                        var contextSnapshot = recordingContextSnapshot() ?? RecordingContextSnapshot()
+                        contextSnapshot.selectedText = selectedText
                         transcription.aiEnhancementModelName =
                             resolvedEnhancementConfiguration.modelName
                             ?? resolvedEnhancementConfiguration.provider?.defaultModel
