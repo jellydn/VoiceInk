@@ -2,6 +2,18 @@
 
 All notable changes by jellydn to the VoiceInk project are documented in this file.
 
+## [2026-11] - Sync & Fixes
+
+### Upstream Sync (v2.26 → v2.27)
+Merged Beingpax/VoiceInk@b5d1be9a (VoiceInk 2.27 — 19 upstream commits). Highlights:
+- ElevenLabs Scribe V3 transcription and streaming support
+- Prevent display sleep and screen saver during active recording (#1064)
+- Skip dashboard recent-history queries while its window is hidden (#1068)
+- Cache definite API-key presence checks and log Keychain check failures (#1067)
+- Avoid re-evaluating every app scene on recording and live-transcript updates (#1069)
+
+Clean merge — no conflicts. Preserved the fork's `LOCAL_BUILD` flags in all four configurations, always-licensed local-build behavior, local-only storage and entitlements, single relative-path Whisper framework reference, custom Makefile targets, beta-release workflow, and existing changelog.
+
 ## [2026-09] - Sync & Fixes
 
 ### Upstream Sync (v2.20 → v2.21)
