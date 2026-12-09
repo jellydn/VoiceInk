@@ -9,8 +9,7 @@ permissions:
 
 jobs:
   beta-release:
-    # Hosted macOS arm64 runners can stay unassigned for the full queue timeout.
-    runs-on: [self-hosted, m1-mac]
+    runs-on: macos-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - name: Checkout main branch
